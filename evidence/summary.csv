@@ -1,0 +1,6 @@
+run,last_mean_reward,successes,grasps,mean_dist_m,best_dist_m,worst_dist_m,last_50_mean_reward
+baseline,441.32,0,0,0.4005,0.314,0.471,438.94
+max_iters_500,476.39,0,0,0.3853,0.231,0.501,474.44
+box_target_strong,336.71,0,0,0.3682,0.228,0.436,354.01
+qpos_strong,4473.47,0,0,0.368,0.228,0.436,4471.56
+learning_rate_3e4,463.14,0,0,0.3773,0.258,0.455,459.45

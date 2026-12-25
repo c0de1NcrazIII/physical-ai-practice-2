@@ -52,6 +52,7 @@ def parse_args() -> argparse.Namespace:
                         help="Стандартное отклонение гауссовского шума, "
                              "добавляемого к наблюдениям на каждом шаге "
                              "(имитация шума сенсоров; по умолчанию 0.0 — без шума)")
+    parser.add_argument("--headless", action="store_true")
     return parser.parse_args()
 
 
@@ -285,6 +286,8 @@ def run_record(env, policy, args, env_cfg, is_dict_obs, record_path: str):
               f"reward = {total_reward:.2f}, захват: {grasp_mark}, "
               f"успех: {success_mark} (расстояние до цели = {final_pos_err:.3f} м, threshold = {SUCCESS_THRESHOLD:.2f} м)")
 
+        if args.headless:
+            continue
         traj_subset = trajectory[::render_every]
         frames = env.render(traj_subset, height=480, width=640)
         all_frames.extend(frames)
@@ -294,6 +297,8 @@ def run_record(env, policy, args, env_cfg, is_dict_obs, record_path: str):
     print(f"\nИтого: захватов {grasps}/{n}, "
           f"success rate = {successes}/{n}, "
           f"средняя награда {mean_reward:.2f}")
+    if args.headless:
+        return
     print(f"\nСохранение видео: {record_path} ({len(all_frames)} кадров, {fps:.0f} fps)")
     os.makedirs(os.path.dirname(record_path) or ".", exist_ok=True)
     iio.imwrite(record_path, np.stack(all_frames), fps=fps)
@@ -318,7 +323,7 @@ def main():
     print(f"Эпизодов: {args.episodes}")
     print()
 
-    if args.record is not None:
+    if args.headless or args.record is not None:
         run_record(env, policy, args, env_cfg, is_dict_obs, args.record)
     else:
         run_interactive(env, policy, args, env_cfg, is_dict_obs)

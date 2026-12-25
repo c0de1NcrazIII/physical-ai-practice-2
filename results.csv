@@ -1,0 +1,6 @@
+run,command,mean_reward,SR k/10,grasps/10,delta_reward,delta_SR_pp
+baseline,train.py --exp_name baseline --device cpu,441.3160705566406,0,0,0.0,0
+max_iters_500,train.py --exp_name max_iters_500 --device cpu --max_iters 500,476.3861389160156,0,0,35.070068359375,0
+box_target_strong,train.py --exp_name box_target_strong --device cpu --box_target 40 --resume ../work/p2/interrupted/box_target_strong/model_950.pt,336.7107238769531,0,0,-104.6053466796875,0
+qpos_strong,train.py --exp_name qpos_strong --device cpu --robot_target_qpos 30,4473.4697265625,0,0,4032.1536560058594,0
+learning_rate_3e4,train.py --exp_name learning_rate_3e4 --device cpu --learning_rate 0.0003,463.14044189453125,0,0,21.824371337890625,0

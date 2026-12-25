@@ -46,6 +46,9 @@ def parse_args() -> argparse.Namespace:
                         help="Интервал сохранения чекпоинтов (default: 50)")
     parser.add_argument("--seed", type=int, default=1,
                         help="Random seed (default: 1)")
+    parser.add_argument("--box_target", type=float)
+    parser.add_argument("--robot_target_qpos", type=float)
+    parser.add_argument("--learning_rate", type=float)
     return parser.parse_args()
 
 
@@ -83,6 +86,12 @@ def main():
 
     env_cfg = registry.get_default_config(ENV_NAME)
     apply_mjx_overrides_to_playground_cfg(env_cfg)
+    for key in ("box_target", "robot_target_qpos"):
+        if getattr(args, key) is not None:
+            env_cfg.reward_config.scales[key] = getattr(args, key)
+    with open(os.path.join(log_dir, "run.json"), "w") as f:
+        json.dump(dict(vars(args), device=device, num_envs=num_envs,
+                       scales=env_cfg.reward_config.scales.to_dict()), f, indent=2)
     raw_env = registry.load(ENV_NAME, config=env_cfg)
 
     brax_env = wrapper_torch.RSLRLBraxWrapper(
@@ -98,6 +107,8 @@ def main():
     brax_env.cfg = {}
 
     cfg_dict = build_runner_cfg(raw_env.observation_size)
+    if args.learning_rate is not None:
+        cfg_dict["algorithm"]["learning_rate"] = args.learning_rate
     cfg_dict["seed"] = args.seed
     cfg_dict["max_iterations"] = args.max_iters
     cfg_dict["save_interval"] = args.save_interval
@@ -121,7 +132,7 @@ def main():
 
     t_start = time.time()
     runner.learn(
-        num_learning_iterations=args.max_iters,
+        num_learning_iterations=args.max_iters - (runner.current_learning_iteration + 1 if args.resume else 0),
         init_at_random_ep_len=False,
     )
     elapsed = time.time() - t_start
